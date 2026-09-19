@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Custom Homepage OS",
+  "version": "1.0.0",
+  "description": "A customized, high-productivity New Tab override inspired by modern design.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "geolocation",
+    "tabs",
+    "favicon"
+  ],
+  "host_permissions": [
+    "https://api.open-meteo.com/*",
+    "https://www.google.com/s2/favicons*",
+    "https://favicon.vemetric.com/*",
+    "https://favicone.com/*",
+    "https://icons.duckduckgo.com/*",
+    "*://*/*"
+  ]
+}

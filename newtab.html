@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Tab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23222'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+    <div id="dynamic-bg"></div>
+    <div id="dynamic-overlay"></div>
+    
+    <header class="top-bar">
+        <!-- Recent & Most Used Apps Bar (Aligned in Top Bar with Settings) -->
+        <div id="recent-pins-wrapper" class="recent-pins-wrapper">
+            <div id="recent-pins-scroll" class="recent-pins-scroll">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+        <button id="settings-trigger" class="icon-btn" aria-label="Settings" title="Settings">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gear-icon">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        </button>
+    </header>
+
+    <main class="content-container">
+
+        <!-- Widget: Time and Weather -->
+        <div id="datetime-weather-widget">
+            <h1 id="current-time">00:00</h1>
+            <div class="date-weather-container">
+                <span id="current-date">Day, Month Date</span>
+                <span class="divider">•</span>
+                <span id="weather-info">
+                    <span id="weather-desc">Add weather API key in settings</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <div class="search-wrapper">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search bookmarks, apps, or the web..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div id="search-dropdown" class="dropdown hidden">
+                <ul id="search-results"></ul>
+            </div>
+        </div>
+
+        <!-- Pinned Apps -->
+        <div class="pins-container">
+            <div id="pins-grid" class="pins-grid">
+                <!-- Pins are dynamically generated -->
+                <button id="add-pin-btn" class="pin-card add-btn" title="Add Pin">
+                    <div class="icon-wrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </div>
+                    <span class="pin-label">Add Pin</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Settings Drawer -->
+    <div id="settings-drawer" class="drawer">
+        <div class="drawer-header">
+            <h2>Settings</h2>
+            <button id="close-settings" class="icon-btn">&times;</button>
+        </div>
+        <div class="drawer-content">
+            <div class="setting-group">
+                <label for="theme-select">Theme</label>
+                <select id="theme-select">
+                    <option value="auto">Auto (System)</option>
+                    <option value="dark">Force Dark</option>
+                    <option value="light">Force Light</option>
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <label for="bg-type">Background</label>
+                <select id="bg-type">
+                    <option value="color">Theme Default</option>
+                    <option value="custom_color">Custom Solid Color</option>
+                    <option value="gradient_preset">Gradient Presets</option>
+                    <option value="gradient_custom">Custom CSS Gradient</option>
+                    <option value="image">Custom Image</option>
+                </select>
+            </div>
+            
+            <div class="setting-group indent-group" id="bg-value-group">
+                <!-- Dynamically visible based on bg-type -->
+                <input type="color" id="bg-color-pick" class="hidden input-full" value="#6366f1" />
+                
+                <select id="bg-gradient-presets" class="hidden input-full">
+                    <option value="linear-gradient(135deg, #667eea 0%, #764ba2 100%)">Purple Dream</option>
+                    <option value="linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)">Cloudy Light</option>
+                    <option value="linear-gradient(135deg, #09203f 0%, #537895 100%)">Dark Skies</option>
+                    <option value="linear-gradient(120deg, #d4fc79 0%, #96e6a1 100%)">Fresh Green</option>
+                    <option value="linear-gradient(to right, #ff7e5f, #feb47b)">Sunset Peak</option>
+                </select>
+
+                <input type="text" id="bg-gradient-custom" placeholder="e.g. linear-gradient(90deg, #fff, #000)" class="hidden input-full" />
+                
+                <div id="bg-image-container" class="hidden">
+                    <input type="file" id="bg-image-file" accept="image/*" class="input-full" />
+                    <small>Large images will be auto-compressed.</small>
+                    <button class="ghost-btn-small" id="clear-image-btn" style="display:none; margin-top:8px;">Clear Image</button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label for="pin-size-select">Pinned Apps Size</label>
+                <select id="pin-size-select" class="input-full">
+                    <option value="small">Small</option>
+                    <option value="medium">Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+
+            <div class="setting-group reset-group">
+                <button id="refresh-favicons-btn" class="ghost-btn" style="width: 100%; margin-bottom: 0.75rem;">Refresh All Favicons</button>
+                <button id="reset-settings" class="danger-btn">Reset All Settings</button>
+            </div>
+        </div>
+    </div>
+    <div id="settings-backdrop" class="backdrop hidden"></div>
+
+    <!-- Modals -->
+    <div id="pin-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="pin-modal-title">Add Pin</h3>
+            <div class="input-group">
+                <label>URL</label>
+                <input type="url" id="pin-url" placeholder="https://example.com" class="input-full" />
+            </div>
+            <div class="input-group">
+                <label>Name (Optional)</label>
+                <input type="text" id="pin-name" placeholder="Custom Name" class="input-full" />
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-pin" class="ghost-btn">Cancel</button>
+                <button id="save-pin" class="primary-btn">Save</button>
+            </div>
+        </div>
+    </div>
+    <div id="pin-modal-backdrop" class="backdrop hidden"></div>
+
+    <!-- Context Menu for Pins -->
+    <ul id="context-menu" class="context-menu hidden">
+        <li id="ctx-open">Open in current tab</li>
+        <li id="ctx-open-new">Open in new tab</li>
+        <li class="ctx-divider"></li>
+        <li id="ctx-refetch">Refetch Icon</li>
+        <li id="ctx-edit">Edit</li>
+        <li id="ctx-remove" class="danger-text">Remove</li>
+    </ul>
+
+    <script src="settings.js"></script>
+    <script src="newtab.js"></script>
+</body>
+</html>
