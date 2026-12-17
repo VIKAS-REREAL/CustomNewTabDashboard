@@ -130,15 +130,16 @@ let pillAt = null;
 function movePill(animate) {
   const on = $('tabs').querySelector('button.on');
   if (!on || $('tabs').hidden) return;
-  const to = { left: on.offsetLeft, width: on.offsetWidth };
-  Object.assign(pill.style, { left: `${to.left}px`, width: `${to.width}px` });
-  if (animate && pillAt && pillAt.left !== to.left && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const left = Math.min(pillAt.left, to.left);
+  const to = { left: on.offsetLeft, top: on.offsetTop, width: on.offsetWidth, height: on.offsetHeight };
+  Object.assign(pill.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
+  if (animate && pillAt && (pillAt.left !== to.left || pillAt.top !== to.top) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const left = Math.min(pillAt.left, to.left), top = Math.min(pillAt.top, to.top);
     const stretch = Math.max(pillAt.left + pillAt.width, to.left + to.width) - left;
+    const tall = Math.max(pillAt.top + pillAt.height, to.top + to.height) - top;
     pill.animate([
-      { left: `${pillAt.left}px`, width: `${pillAt.width}px` },
-      { left: `${left}px`, width: `${stretch}px`, transform: 'scaleY(.8)', offset: .45 },
-      { left: `${to.left}px`, width: `${to.width}px` },
+      { left: `${pillAt.left}px`, top: `${pillAt.top}px`, width: `${pillAt.width}px`, height: `${pillAt.height}px` },
+      { left: `${left}px`, top: `${top}px`, width: `${stretch}px`, height: `${tall}px`, transform: 'scaleY(.8)', offset: .45 },
+      { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
     ], { duration: 420, easing: 'cubic-bezier(.3,.8,.3,1)' });
   }
   pillAt = to;
@@ -254,12 +255,7 @@ function render() {
   $('tabs').hidden = !groups.length;
   $('tabs').replaceChildren(pill, ...['All', ...groups].map((g) => {
     const b = el('button', { textContent: g, className: g === activeGroup ? 'on' : '' });
-    b.onclick = () => {
-      activeGroup = g;
-      render();
-      const tab = $('tabs').querySelector('button.on');
-      if (tab) $('tabs').scrollTo({ left: Math.max(0, tab.offsetLeft - ($('tabs').clientWidth - tab.offsetWidth) / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    };
+    b.onclick = () => { activeGroup = g; render(); };
     return b;
   }));
 
@@ -548,10 +544,29 @@ function tick() {
 }
 setInterval(tick, 1000);
 
+async function reversePlace(lat, lon, locationKey) {
+  const { reverseGeoCache } = await chrome.storage.local.get('reverseGeoCache');
+  if (reverseGeoCache?.key === locationKey && Date.now() - reverseGeoCache.at < 30 * 24 * 60 * 60 * 1000) return reverseGeoCache.place;
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`;
+    const response = await fetch(url, { headers: { 'Accept-Language': 'en' }, cache: 'no-store' });
+    if (!response.ok) throw new Error('Place lookup failed');
+    const result = await response.json();
+    const address = result.address || {};
+    const place = address.city || address.town || address.village || address.municipality || address.city_district || address.suburb || address.county || 'Nearby';
+    await chrome.storage.local.set({ reverseGeoCache: { key: locationKey, place, at: Date.now() } });
+    return place;
+  } catch { return 'Nearby'; }
+}
+
 async function weather() {
   $('weather').textContent = '';
   if (!settings.weather) return;
-  const show = (d) => { if (settings.weather) $('weather').textContent = ` · ${d.location} ${d.temp}°C`; };
+  const show = (d) => {
+    if (!settings.weather) return;
+    $('weather').textContent = ` · ${d.location} ${d.temp}°C`;
+    $('weather').title = 'Local forecast by Open-Meteo · Place label © OpenStreetMap contributors';
+  };
   const { weatherCache2: cached } = await chrome.storage.local.get('weatherCache2');
   if (!navigator.geolocation) {
     if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) show(cached);
@@ -561,16 +576,16 @@ async function weather() {
   $('weather').textContent = ' · Finding local weather…';
   navigator.geolocation.getCurrentPosition(async ({ coords }) => {
     if (!settings.weather) return;
-    const lat = coords.latitude.toFixed(2), lon = coords.longitude.toFixed(2);
+    const lat = coords.latitude.toFixed(3), lon = coords.longitude.toFixed(3);
     const locationKey = `${lat},${lon}`;
     if (cached?.locationKey === locationKey && Date.now() - cached.at < 30 * 60 * 1000) return show(cached);
     try {
-      // Coordinates are rounded to about 1 km before the forecast request.
+      // Coordinates are rounded to roughly 100 m before leaving the device.
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m&timezone=auto`);
       if (!res.ok) throw new Error('Weather request failed');
       const data = await res.json();
       if (typeof data.current?.temperature_2m !== 'number') throw new Error('Weather unavailable');
-      const place = data.timezone?.split('/').pop()?.replace(/_/g, ' ') || 'Your area';
+      const place = await reversePlace(lat, lon, locationKey);
       const d = { at: Date.now(), temp: Math.round(data.current.temperature_2m), location: place, locationKey };
       await save({ weatherCache2: d });
       show(d);
@@ -581,7 +596,7 @@ async function weather() {
   }, () => {
     if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) show(cached);
     else $('weather').textContent = ' · Allow location for local weather';
-  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 15 * 60 * 1000 });
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5 * 60 * 1000 });
 }
 
 // ---- Liquid highlight follows the pointer ----
