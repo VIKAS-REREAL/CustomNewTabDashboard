@@ -1,6 +1,6 @@
 # Still logo explorations
 
-Twelve original, hand-authored SVG concepts for the Custom Homepage OS / Still new-tab workspace. The files are independent, editable vector marks on a 128 × 128 canvas; the HTML index is a local, dependency-free gallery with per-concept downloads.
+This folder contains two rounds of visual identity exploration. The 12 hand-authored SVG concepts are retained as an earlier round; the newer generated PNG explorations are in `png/` and shown in `index.html`. The PNG set includes `quiet-orbit.png`, `focus-aperture.png`, and `collected-pages.png`. They currently have opaque backgrounds rather than alpha transparency, so treat them as visual explorations—not production-ready favicons. The SVG files are independent, editable vector marks; the HTML index is a local, dependency-free gallery with per-image downloads.
 
 ## Concepts
 
@@ -23,4 +23,4 @@ Twelve original, hand-authored SVG concepts for the Custom Homepage OS / Still n
 
 Compare each mark at 16 × 16, 32 × 32, and 128 × 128, in both light and dark browser chrome. Check silhouette recognition, spacing, uniqueness from common browser/productivity marks, and whether you want the name Still or the longer project name to be the public identity. The collection is an initial design exploration, not a trademark clearance or claim of legal availability.
 
-Open `index.html` in a browser to review and download individual SVGs. No fonts, JavaScript packages, remote assets, or build tools are required. The existing `icons/logo.svg` remains unchanged until a direction is selected.
+Open `index.html` in a browser to review and download the PNG explorations. No fonts, JavaScript packages, remote assets, or build tools are required. The existing `icons/logo.svg` remains unchanged until a direction is selected.
