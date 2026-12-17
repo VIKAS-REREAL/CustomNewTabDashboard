@@ -172,7 +172,9 @@ input.switch:checked:active::after { left:19px }
 body[data-size=small] { --tile:74px; --icon:calc(var(--tile) * .46); }
 body[data-size=medium] { --tile:88px; --icon:calc(var(--tile) * .46); }
 body[data-size=large] { --tile:108px; --icon:calc(var(--tile) * .46); }
-#grid { grid-template-columns:repeat(auto-fill,minmax(min(var(--tile),100%),1fr)); align-items:stretch; }
+main { width:min(1160px,calc(100% - 48px)); max-width:none; margin-inline:auto; }
+#grid { grid-template-columns:repeat(auto-fill,minmax(var(--tile),var(--tile))); justify-content:center; align-items:stretch; }
+#grid .pin { width:100%; justify-self:center; align-self:center; align-items:center; justify-content:center; text-align:center; }
 .pin { position:relative; min-width:0; width:100%; height:auto; aspect-ratio:1 / 1; padding:12px 8px; justify-content:center; gap:clamp(7px,calc(var(--tile) * .09),14px); overflow:hidden; }
 .pin .ico { width:min(var(--icon),48%); height:auto; aspect-ratio:1; overflow:hidden; border-radius:24%; background:transparent; }
 .ico { overflow:hidden; border-radius:24%; background:transparent; }
@@ -180,7 +182,7 @@ body[data-size=large] { --tile:108px; --icon:calc(var(--tile) * .46); }
 .pin .ico { filter:none; }
 .ico.letter { font-size:clamp(16px,calc(var(--tile) * .22),26px); }
 .pin span:last-child { display:block; width:100%; min-width:0; max-width:100%; padding-inline:2px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-#tabs { position:relative; width:fit-content; max-width:100%; min-width:0; justify-content:center; align-content:center; align-items:center; flex-wrap:wrap; overflow:visible; margin:0 auto 18px; border-radius:22px; }
+#tabs { position:relative; width:fit-content; max-width:100%; min-width:0; justify-content:flex-start; align-items:center; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; margin:0 auto 18px; border-radius:22px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 #tabs::-webkit-scrollbar { display:none; }
 #tabs button { position:relative; z-index:1; flex:none; white-space:nowrap; }
 #recent { max-width:100%; min-width:0; justify-content:center; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
@@ -195,7 +197,7 @@ body[data-size=large] { --tile:108px; --icon:calc(var(--tile) * .46); }
 body.motion-off #bg i { animation:none !important; }
 @media(max-width:600px) {
   main { width:100%; padding:34px 16px 50px; }
-  #grid { grid-template-columns:repeat(auto-fill,minmax(min(var(--tile),calc((100vw - 48px)/3)),1fr)); gap:10px; }
+  #grid { grid-template-columns:repeat(auto-fill,minmax(min(var(--tile),calc((100vw - 64px)/3)),min(var(--tile),calc((100vw - 64px)/3))); justify-content:center; gap:10px; }
   #tabs { width:fit-content; max-width:100%; justify-content:center; }
 }
 #recent a { min-width:0; }

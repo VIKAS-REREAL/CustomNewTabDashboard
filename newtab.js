@@ -255,7 +255,12 @@ function render() {
   $('tabs').hidden = !groups.length;
   $('tabs').replaceChildren(pill, ...['All', ...groups].map((g) => {
     const b = el('button', { textContent: g, className: g === activeGroup ? 'on' : '' });
-    b.onclick = () => { activeGroup = g; render(); };
+    b.onclick = () => {
+      activeGroup = g;
+      render();
+      const active = $('tabs').querySelector('button.on');
+      if (active) $('tabs').scrollTo({ left: Math.max(0, active.offsetLeft - ($('tabs').clientWidth - active.offsetWidth) / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
     return b;
   }));
 
