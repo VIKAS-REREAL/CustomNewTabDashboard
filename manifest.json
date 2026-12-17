@@ -1,27 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Still — New Tab Workspace",
-  "version": "1.0.0",
-  "description": "A calm, customizable home for your most-used apps and bookmarks.",
-  "chrome_url_overrides": {
-    "newtab": "newtab.html"
+  "name": "Custom Homepage OS",
+  "version": "2.2.0",
+  "description": "A playful, focused new tab for your pinned apps, bookmarks, and work groups.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
-  "background": {
-    "service_worker": "background.js"
-  },
-  "permissions": [
-    "bookmarks",
-    "storage",
-    "geolocation",
-    "tabs",
-    "favicon"
-  ],
-  "host_permissions": [
-    "https://api.open-meteo.com/*",
-    "https://www.google.com/s2/favicons*",
-    "https://favicon.vemetric.com/*",
-    "https://favicone.com/*",
-    "https://icons.duckduckgo.com/*",
-    "*://*/*"
-  ]
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["bookmarks", "storage", "geolocation", "favicon"],
+  "host_permissions": ["*://*/*"]
 }

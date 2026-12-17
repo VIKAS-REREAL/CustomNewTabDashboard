@@ -1,46 +1,53 @@
 # Custom Homepage OS
 
-A calm, fast new-tab homepage for the apps and bookmarks you reach for every day. Built as a lightweight browser extension with plain HTML, CSS, and JavaScript—no account, build step, or subscription.
+A dark, playful new tab for people with lots of pinned apps and bookmarks. Built with plain HTML, CSS, and JavaScript—no build step, no account, and no paid service required.
 
 ## Features
 
-- Pin as many web apps and bookmarks as you need; search, reorder, edit, and open them quickly.
-- Recent apps, local time/date, optional local weather, and favicon fallbacks.
-- Light, dark, and system themes, background options, and adjustable pin size.
-- Export your pinned apps to JSON and import them in another browser profile or device.
-- Your settings and apps stay in that browser profile using `chrome.storage.local`.
-- Keyboard-friendly controls, responsive layout, and reduced-motion support.
+- A flexible pin grid with groups; drag pins onto group tabs to organize them.
+- Fuzzy search across pins and browser bookmarks (`gthub` can find GitHub).
+- Bulk-add URLs or choose from existing bookmarks.
+- Custom image icons, icon refresh, and colored-letter fallback.
+- Accent colors, selectable pin sizes, wallpaper images, and an animated liquid-glass treatment.
+- **Animate wallpaper** switch in Settings to stop the moving background and image refraction effects.
+- Local clock, optional weather, and 12/24-hour display.
+- Export/import backups for pins and preferences.
+- The Focus Aperture PNG is used as the page favicon and extension artwork.
 
 ## Install (Chrome / Chromium browsers)
 
-1. Download the repository as a ZIP and extract it, or clone it.
-2. Open `chrome://extensions` (or your browser's extensions page).
-3. Turn on **Developer mode**.
-4. Choose **Load unpacked** and select this project folder (the one containing `manifest.json`).
-5. Open a new tab. Keep the folder in place while the extension is installed.
+1. Download the repository ZIP and extract it into a folder you will keep in place.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
+3. Turn on **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
+4. Open a new tab. After updating the files, click **Reload** on the extension card.
 
-For updates, download/extract the latest version and use **Reload** on the extension card. Chromium-based browsers such as Edge and Brave use a similar process. Firefox does not support Chrome's `chrome_url_overrides` manifest feature in the same way, so compatibility may require a Firefox-specific package.
+This package uses Chromium's `chrome_url_overrides` API. It is not currently packaged for Firefox or Safari.
 
-## Apps backup
+## Keyboard shortcuts
 
-Open **Settings → Apps backup → Export apps** to save a JSON file. On the other profile, load the extension and choose **Import apps**. Import replaces the current pinned-app list after confirmation. Other settings (theme/background) are profile-local and are not included in this apps-only backup.
+| Shortcut | Action |
+|---|---|
+| Type any key, or `Ctrl/⌘ + K` | Focus search |
+| `Enter` / `Ctrl/⌘ + Enter` | Open result / open in a new tab |
+| `Shift + Enter` | Search the web |
+| `Esc` | Clear search or close an overlay |
+| Right-click a pin | Open pin actions |
 
-## Privacy
+## Data and privacy
 
-There is no account or analytics. Pins and preferences are stored locally in the browser profile. Weather uses browser location only when available and requests forecast data from Open-Meteo; you can deny location permission. Favicon fallback providers may receive the domain of a pinned site when its icon is requested. Remove any unwanted host access in the manifest if you prefer to limit network requests.
+Pins and settings are stored in the current browser profile using `chrome.storage.local`. There is no account or analytics. Use **Settings → Backup** to export or import a JSON backup.
 
-## Customize
+The manifest requests bookmark, storage, geolocation, favicon, and web-host access. Favicon lookup can contact Google and the pinned site's origin unless **Private icons** is enabled. Optional weather uses the browser's location permission and Open-Meteo; disable Weather in Settings to stop location/weather lookup. You can deny location permission at the browser prompt.
 
-Use the Settings drawer for theme, background, and pin size. Advanced users can edit `newtab.css`, `newtab.html`, and `newtab.js` directly; after changes, reload the extension from its extensions page. The favicon artwork is `icons/logo.svg`.
+## Project files
 
-## Project structure
-
-- `manifest.json` — extension metadata and new-tab override
-- `newtab.html`, `newtab.css`, `workspace.css`, `newtab.js` — workspace interface and behavior
-- `settings.js` — local preferences and theme/background application
-- `background.js` — extension background behavior
-- `icons/` — favicon artwork
+- `newtab.html`, `newtab.css`, `newtab.js` — interface, styling, and app behavior
+- `glass.js` — optional WebGL liquid-glass effect (CSS background remains as fallback)
+- `lib.js` — URL and fuzzy-search helpers
+- `background.js` — extension service worker
+- `icons/` — Focus Aperture favicon and extension icon sizes
+- `logos/` — logo explorations
 
 ## License
 
-No license has been added yet. Add a license file before accepting contributions or explicitly granting reuse rights.
+See `LICENSE` for the MIT License.
