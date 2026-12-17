@@ -3,12 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Tab</title>
+    <title>Still — your workspace</title>
     <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
     <link rel="stylesheet" href="newtab.css">
+    <link rel="stylesheet" href="workspace.css">
 </head>
 <body>
     <div id="dynamic-bg"></div>
+    <aside class="workspace-sidebar" aria-label="Workspace navigation">
+        <a class="brand-mark" href="#" aria-label="Home"><img src="icons/logo.svg" alt=""><span>Still</span></a>
+        <div class="sidebar-caption">WORKSPACE</div>
+        <a class="sidebar-link active" href="#apps" aria-current="page"><span class="nav-glyph">⌂</span><span>Home</span></a>
+        <a class="sidebar-link" href="#apps"><span class="nav-glyph">▦</span><span>All apps</span><span class="nav-count" id="sidebar-app-count">0</span></a>
+        <div class="sidebar-bottom">
+            <div class="sidebar-note"><span class="status-dot"></span><span>Your space, on this device</span></div>
+            <button id="sidebar-settings" class="sidebar-link sidebar-settings"><span class="nav-glyph">⚙</span><span>Preferences</span></button>
+        </div>
+    </aside>
     <div id="dynamic-overlay"></div>
     
     <header class="top-bar">
@@ -55,7 +66,11 @@
         </div>
 
         <!-- Pinned Apps -->
-        <div class="pins-container">
+        <section class="pins-container" id="apps" aria-labelledby="apps-heading">
+            <div class="section-heading">
+                <div><p class="eyebrow">YOUR LAUNCHPAD</p><h2 id="apps-heading">Apps & bookmarks</h2><p class="section-subtitle">A little order for the places you go every day.</p></div>
+                <span class="apps-count" id="apps-count">0 apps</span>
+            </div>
             <div id="pins-grid" class="pins-grid">
                 <!-- Pins are dynamically generated -->
                 <button id="add-pin-btn" class="pin-card add-btn" title="Add Pin">
@@ -65,7 +80,7 @@
                     <span class="pin-label">Add Pin</span>
                 </button>
             </div>
-        </div>
+        </section>
     </main>
 
     <!-- Settings Drawer -->

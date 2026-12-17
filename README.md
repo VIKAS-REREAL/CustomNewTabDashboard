@@ -36,7 +36,7 @@ Use the Settings drawer for theme, background, and pin size. Advanced users can 
 ## Project structure
 
 - `manifest.json` — extension metadata and new-tab override
-- `newtab.html`, `newtab.css`, `newtab.js` — dashboard interface and behavior
+- `newtab.html`, `newtab.css`, `workspace.css`, `newtab.js` — workspace interface and behavior
 - `settings.js` — local preferences and theme/background application
 - `background.js` — extension background behavior
 - `icons/` — favicon artwork

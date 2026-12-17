@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Settings elements
     const triggerBtn = document.getElementById('settings-trigger');
+    const sidebarSettingsBtn = document.getElementById('sidebar-settings');
     const closeBtn = document.getElementById('close-settings');
     const drawer = document.getElementById('settings-drawer');
     const backdrop = document.getElementById('settings-backdrop');
@@ -385,6 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
         backdrop.classList.remove('open');
     }
     triggerBtn.addEventListener('click', openDrawer);
+    sidebarSettingsBtn.addEventListener('click', openDrawer);
     closeBtn.addEventListener('click', closeDrawerFunc);
     backdrop.addEventListener('click', closeDrawerFunc);
 
@@ -499,6 +501,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderPins() {
+        const appCount = document.getElementById('apps-count');
+        const sidebarAppCount = document.getElementById('sidebar-app-count');
+        if (appCount) appCount.textContent = `${pins.length} ${pins.length === 1 ? 'app' : 'apps'}`;
+        if (sidebarAppCount) sidebarAppCount.textContent = pins.length;
         // Clear all except the add button
         Array.from(pinsGrid.children).forEach(child => {
             if (child.id !== 'add-pin-btn') child.remove();

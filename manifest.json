@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Custom Homepage OS",
+  "name": "Still — New Tab Workspace",
   "version": "1.0.0",
   "description": "A calm, customizable home for your most-used apps and bookmarks.",
   "chrome_url_overrides": {
