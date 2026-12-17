@@ -24,6 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const pinSizeSelect = document.getElementById('pin-size-select');
     const refreshFaviconsBtn = document.getElementById('refresh-favicons-btn');
     const resetBtn = document.getElementById('reset-settings');
+    const exportAppsBtn = document.getElementById('export-apps-btn');
+    const importAppsBtn = document.getElementById('import-apps-btn');
+    const importAppsFile = document.getElementById('import-apps-file');
 
     // Pins Elements
     const pinsGrid = document.getElementById('pins-grid');
@@ -327,6 +330,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Reset settings
+    exportAppsBtn.addEventListener('click', () => {
+        chrome.storage.local.get(['pins'], ({ pins: savedPins = [] }) => {
+            const payload = { format: 'custom-homepage-apps', version: 1, exportedAt: new Date().toISOString(), apps: savedPins };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'my-homepage-apps.json';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+    });
+    importAppsBtn.addEventListener('click', () => importAppsFile.click());
+    importAppsFile.addEventListener('change', async () => {
+        const file = importAppsFile.files && importAppsFile.files[0];
+        if (!file) return;
+        try {
+            const data = JSON.parse(await file.text());
+            const imported = Array.isArray(data) ? data : data.apps;
+            if (!Array.isArray(imported) || imported.some(app => !app || typeof app.url !== 'string')) throw new Error('Invalid app list');
+            const cleanApps = imported.map(app => {
+                const url = app.url.trim();
+                const parsed = new URL(url.match(/^https?:\/\//i) ? url : `https://${url}`);
+                if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Only web URLs are supported');
+                return { id: app.id || `pin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: String(app.name || parsed.hostname).slice(0, 80), url: parsed.href, customIcon: app.customIcon || null };
+            });
+            if (!confirm(`Replace your current apps with ${cleanApps.length} imported apps?`)) return;
+            pins = cleanApps;
+            savePins();
+            alert('Apps imported successfully.');
+        } catch (error) {
+            alert('Could not import this file. Choose a valid apps backup JSON file.');
+        } finally {
+            importAppsFile.value = '';
+        }
+    });
+
     resetBtn.addEventListener('click', () => {
         if(confirm("Are you sure you want to reset all settings?")) {
             chrome.storage.local.clear(() => {

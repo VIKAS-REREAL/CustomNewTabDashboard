@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New Tab</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23222'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
     <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
@@ -123,6 +123,16 @@
                     <option value="medium">Medium</option>
                     <option value="large">Large</option>
                 </select>
+            </div>
+
+            <div class="setting-group">
+                <label>Apps backup</label>
+                <small>Export or restore your pinned apps as a portable JSON file.</small>
+                <div class="backup-actions">
+                    <button id="export-apps-btn" class="ghost-btn">Export apps</button>
+                    <button id="import-apps-btn" class="ghost-btn">Import apps</button>
+                    <input id="import-apps-file" type="file" accept="application/json,.json" class="hidden" />
+                </div>
             </div>
 
             <div class="setting-group reset-group">
