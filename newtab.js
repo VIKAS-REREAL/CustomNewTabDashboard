@@ -29,14 +29,56 @@ const faviconUrl = (url) => chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeUR
 const bytes = (url) => fetch(url).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b).join()).catch(() => '');
 let globe;
 const isGlobe = async (src) => (await bytes(src)) === (await (globe ||= bytes(faviconUrl('https://unknown.invalid/'))));
+let faviconCache = {};
+let faviconSaveTimer;
+const FAVICON_CACHE_LIMIT = 4 * 1024 * 1024;
+const faviconKey = (item) => {
+  if (item.icon?.startsWith('data:')) return '';
+  if (item.icon) return `custom:${item.icon}`;
+  try { return `site:${new URL(item.url).origin}`; } catch { return `page:${item.url}`; }
+};
+function scheduleFaviconSave() {
+  clearTimeout(faviconSaveTimer);
+  faviconSaveTimer = setTimeout(async () => {
+    const kept = {};
+    let used = 0;
+    for (const [key, value] of Object.entries(faviconCache).sort((a, b) => b[1].at - a[1].at)) {
+      const size = value.data.length;
+      if (used + size > FAVICON_CACHE_LIMIT) continue;
+      kept[key] = value;
+      used += size;
+    }
+    faviconCache = kept;
+    try { await chrome.storage.local.set({ faviconCache }); } catch { /* keep extension usable if storage is full */ }
+  }, 600);
+}
+async function cacheFavicon(src, key) {
+  if (!src || src.startsWith('data:') || !key) return;
+  try {
+    const response = await fetch(src, { cache: 'force-cache', credentials: 'omit' });
+    if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) return;
+    const bitmap = await createImageBitmap(await response.blob());
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const scale = Math.min(64 / bitmap.width, 64 / bitmap.height);
+    const width = bitmap.width * scale, height = bitmap.height * scale;
+    canvas.getContext('2d').drawImage(bitmap, (64 - width) / 2, (64 - height) / 2, width, height);
+    bitmap.close?.();
+    faviconCache[key] = { data: canvas.toDataURL('image/png'), at: Date.now() };
+    scheduleFaviconSave();
+  } catch { /* CORS or unsupported icon: browser favicon cache remains available */ }
+}
 
-// ---- Icons: sharp source first, letter tile when nothing works ----
+// ---- Icons: use the saved copy offline, then fetch and retain a sharp source ----
 function icon(item) {
   const name = item.name || host(item.url) || '?';
   const box = el('span', { className: 'ico' });
   const domain = host(item.url);
   const isPublic = domain.includes('.') && !/^[\d.]+$/.test(domain) && !/\.(local|internal)$/.test(domain);
+  const key = faviconKey(item);
   const sources = [];
+  const cached = faviconCache[key]?.data;
+  if (cached) sources.push([cached, 1]);
   if (item.icon) sources.push([item.icon, 1]);
   if (item.favicon) sources.push([item.favicon, 1]);
   if (isPublic && !settings.privateIcons) {
@@ -49,21 +91,30 @@ function icon(item) {
   const img = el('img', { alt: '', draggable: false });
   let i = 0;
   const next = () => {
-    if (i < sources.length) { img.src = sources[i][0]; return; }
-    box.classList.add('letter');
-    box.style.setProperty('--hue', [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0));
-    box.replaceChildren(name[0].toUpperCase());
+    if (i >= sources.length) {
+      box.classList.add('letter');
+      box.style.setProperty('--hue', [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0));
+      box.replaceChildren(name[0].toUpperCase());
+      return;
+    }
+    const [src, minWidth] = sources[i++];
+    img.onload = async () => {
+      if (img.naturalWidth < minWidth || (src.includes('/_favicon/') && await isGlobe(src))) return next();
+      box.classList.remove('letter');
+      if (src.startsWith('data:') && faviconCache[key]) {
+        faviconCache[key].at = Date.now();
+        scheduleFaviconSave();
+      } else {
+        void cacheFavicon(src, key);
+      }
+    };
+    img.onerror = next;
+    img.src = src;
   };
-  img.onload = async () => {
-    const src = sources[i][0];
-    if (img.naturalWidth < sources[i][1] || (src.includes('/_favicon/') && await isGlobe(src))) { i++; next(); }
-  };
-  img.onerror = () => { i++; next(); };
   box.append(img);
   next();
   return box;
 }
-
 // ---- Rendering ----
 const groupNames = () => [...new Set(pins.map((p) => p.group).filter(Boolean))];
 
@@ -447,7 +498,14 @@ $('s-clock12').onchange = (e) => set('clock12', e.target.checked);
 $('s-weather').onchange = (e) => { set('weather', e.target.checked); weather(); };
 $('s-private').onchange = (e) => { set('privateIcons', e.target.checked); render(); };
 $('s-motion').onchange = (e) => set('motionBackground', e.target.checked);
-$('s-icons').onclick = () => { pins.forEach((p) => delete p.favicon); savePins(); toast('Icons reloaded'); };
+$('s-icons').onclick = async () => {
+  pins.forEach((p) => delete p.favicon);
+  faviconCache = {};
+  tileCache.clear();
+  await chrome.storage.local.set({ faviconCache });
+  savePins();
+  toast('Icons refreshed and will be saved for offline use');
+};
 $('s-image').onchange = async (e) => {
   if (!e.target.files[0]) return;
   try { set('background', { type: 'image', value: await shrink(e.target.files[0], 1920, 'image/jpeg') }); }
@@ -494,19 +552,36 @@ async function weather() {
   $('weather').textContent = '';
   if (!settings.weather) return;
   const show = (d) => { if (settings.weather) $('weather').textContent = ` · ${d.location} ${d.temp}°C`; };
-  const { weatherCache2: c } = await chrome.storage.local.get('weatherCache2');
-  if (c && Date.now() - c.at < 30 * 60 * 1000) return show(c);
+  const { weatherCache2: cached } = await chrome.storage.local.get('weatherCache2');
+  if (!navigator.geolocation) {
+    if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) show(cached);
+    else $('weather').textContent = ' · Location unavailable';
+    return;
+  }
+  $('weather').textContent = ' · Finding local weather…';
   navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    if (!settings.weather) return;
+    const lat = coords.latitude.toFixed(2), lon = coords.longitude.toFixed(2);
+    const locationKey = `${lat},${lon}`;
+    if (cached?.locationKey === locationKey && Date.now() - cached.at < 30 * 60 * 1000) return show(cached);
     try {
-      // Rounded to about 1 km before it leaves the machine.
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude.toFixed(2)}&longitude=${coords.longitude.toFixed(2)}&current_weather=true&timezone=auto`);
-      if (!res.ok) return;
+      // Coordinates are rounded to about 1 km before the forecast request.
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m&timezone=auto`);
+      if (!res.ok) throw new Error('Weather request failed');
       const data = await res.json();
-      const d = { at: Date.now(), temp: Math.round(data.current_weather.temperature), location: data.timezone.split('/').pop().replace(/_/g, ' ').replace('Calcutta', 'Local') };
-      save({ weatherCache2: d });
+      if (typeof data.current?.temperature_2m !== 'number') throw new Error('Weather unavailable');
+      const place = data.timezone?.split('/').pop()?.replace(/_/g, ' ') || 'Your area';
+      const d = { at: Date.now(), temp: Math.round(data.current.temperature_2m), location: place, locationKey };
+      await save({ weatherCache2: d });
       show(d);
-    } catch { /* offline: just show the date */ }
-  });
+    } catch {
+      if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) show(cached);
+      else $('weather').textContent = ' · Weather unavailable';
+    }
+  }, () => {
+    if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) show(cached);
+    else $('weather').textContent = ' · Allow location for local weather';
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 15 * 60 * 1000 });
 }
 
 // ---- Liquid highlight follows the pointer ----
@@ -521,9 +596,12 @@ addEventListener('resize', () => movePill(false));
 
 // ---- Start ----
 (async () => {
-  const data = await chrome.storage.local.get(KEYS);
+  const data = await chrome.storage.local.get([...KEYS, 'faviconCache']);
   for (const k of Object.keys(DEFAULTS)) if (data[k] !== undefined) settings[k] = data[k];
-  pins = data.pins || [];
+  faviconCache = data.faviconCache && typeof data.faviconCache === 'object'
+    ? Object.fromEntries(Object.entries(data.faviconCache).filter(([, value]) => value && typeof value.data === 'string' && Number.isFinite(value.at)))
+    : {};
+  pins = Array.isArray(data.pins) ? data.pins : [];
   stats = data.pinStats || {};
   applySettings();
   render();

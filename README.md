@@ -7,7 +7,7 @@ A dark, playful new tab for people with lots of pinned apps and bookmarks. Built
 - A flexible pin grid with groups; drag pins onto group tabs to organize them.
 - Fuzzy search across pins and browser bookmarks (`gthub` can find GitHub).
 - Bulk-add URLs or choose from existing bookmarks.
-- Custom image icons, icon refresh, and colored-letter fallback.
+- Custom image icons, an on-device favicon cache (up to 4 MB) for offline restarts, and a colored-letter fallback. Icons are cached as compact 64 px PNGs as soon as they load.
 - Accent colors, selectable pin sizes, wallpaper images, and an animated liquid-glass treatment.
 - **Animate wallpaper** switch in Settings to stop the moving background and image refraction effects.
 - Local clock, optional weather, and 12/24-hour display.
@@ -37,7 +37,7 @@ This package uses Chromium's `chrome_url_overrides` API. It is not currently pac
 
 Pins and settings are stored in the current browser profile using `chrome.storage.local`. There is no account or analytics. Use **Settings → Backup** to export or import a JSON backup.
 
-The manifest requests bookmark, storage, geolocation, favicon, and web-host access. Favicon lookup can contact Google and the pinned site's origin unless **Private icons** is enabled. Optional weather uses the browser's location permission and Open-Meteo; disable Weather in Settings to stop location/weather lookup. You can deny location permission at the browser prompt.
+The manifest requests bookmark, storage, geolocation, favicon, and web-host access. Favicon lookup can contact Google and the pinned site's origin unless **Private icons** is enabled. Optional weather requests the current browser profile's location when enabled, rounds coordinates to about 1 km for Open-Meteo, and reuses a short-lived forecast cache for that location. Disable Weather in Settings to stop future location/weather lookup. You can deny location permission at the browser prompt. Favicon copies are held locally in a size-limited cache so icons already loaded can remain visible offline; use **Reload icons** in Settings to clear and rebuild that cache.
 
 ## Project files
 

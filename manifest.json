@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Custom Homepage OS",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "A playful, focused new tab for your pinned apps, bookmarks, and work groups.",
   "icons": {
     "16": "icons/icon-16.png",
